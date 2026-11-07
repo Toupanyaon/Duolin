@@ -6,126 +6,261 @@
 <title>Duolingo Game Flowchart</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#ffffff; --text:#2C2C2A; --muted:#5F5E5A; }
-  body { margin:0; padding:24px 16px; background:var(--bg); color:var(--text); font-family:"Noto Sans Thai",sans-serif; }
-  h1 { font-size:22px; font-weight:500; margin:0 0 6px; }
-  p { margin:0 0 12px; color:var(--muted); font-size:14px; }
-  .legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--muted); margin-bottom:16px; }
+  :root { --bg:#ffffff; --card:#FAFAF8; --text:#2C2C2A; --muted:#5F5E5A; --line:#D3D1C7; --accent:#185FA5; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Noto Sans Thai",sans-serif; line-height:1.6; }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:24px; font-weight:500; margin:0 0 4px; }
+  h2 { font-size:19px; font-weight:500; margin:40px 0 4px; padding-top:8px; border-top:1px solid var(--line); }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; }
+  nav { display:flex; flex-wrap:wrap; gap:6px 8px; margin:16px 0 8px; }
+  nav a { font-size:13px; color:var(--accent); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:3px 12px; }
+  nav a:hover { background:#E6F1FB; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); }
   .sw { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:4px; border:1px solid; }
-  #flow svg { max-width:none !important; height:auto; }
+  .chart { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:12px; text-align:center; }
+  .chart svg { max-width:100% !important; height:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:12px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:500; background:var(--card); }
+  code { font-family:Consolas,monospace; font-size:13px; background:#F1EFE8; padding:1px 5px; border-radius:4px; }
+  .wrap { overflow-x:auto; }
 </style>
 </head>
 <body>
+<main>
 <h1>Flowchart เกม Duolingo (mini)</h1>
-<p>สร้างจาก main.py และ questions.py · MAX_HEARTS = 3 · PRACTICE_GOAL = 5 · 3 บทเรียน บทละ 5 ข้อ</p>
+<p class="sub">สร้างจาก main.py และ questions.py · MAX_HEARTS = 3 · PRACTICE_GOAL = 5 · 3 บทเรียน (Greetings, Food, Family) บทละ 5 ข้อ</p>
 <div class="legend">
   <span><span class="sw" style="background:#E6F1FB;border-color:#185FA5"></span>บันทึกด้วย save_data()</span>
   <span><span class="sw" style="background:#FAEEDA;border-color:#854F0B"></span>อ่านด้วย load_data()</span>
-  <span><span class="sw" style="background:#FAECE7;border-color:#993C1D"></span>ข้อความ error / หัวใจหมด</span>
+  <span><span class="sw" style="background:#FAECE7;border-color:#993C1D"></span>error / หัวใจหมด</span>
   <span><span class="sw" style="background:#E1F5EE;border-color:#0F6E56"></span>ได้ XP / จบบทเรียน</span>
-  <span>เส้นประ = ปุ่ม X หรือการอ่านไฟล์</span>
 </div>
-<div id="flow"></div>
+<nav>
+  <a href="#s1">1. ภาพรวม</a>
+  <a href="#s2">2. Login / Register</a>
+  <a href="#s3">3. เริ่มบทเรียน / Practice</a>
+  <a href="#s4">4. ตรวจคำตอบ</a>
+  <a href="#s5">5. หลังกด Continue</a>
+  <a href="#s6">6. ข้อมูลผู้เล่น</a>
+  <a href="#s7">7. จุดที่บันทึก</a>
+  <a href="#s8">8. Quests / Achievements / Leaderboard</a>
+</nav>
 
-<script type="text/plain" id="src">
+<h2 id="s1">1. ภาพรวมหน้าจอ</h2>
+<p class="sub">ทุกหน้าจอในเกมและเส้นทางระหว่างกัน ปิดหน้าต่างได้จากทุกหน้าจอ: save_data แล้วออก</p>
+<div class="chart" data-src="c1"></div>
+<script type="text/plain" id="c1">
 flowchart TD
-  DB[("save_data.json<br/>ชื่อผู้เล่น → ข้อมูลผู้เล่น")]
-  DB -.->|load_data| START
-  START(["เปิดเกม: python main.py<br/>pygame จอ 800x600, 30 FPS<br/>self.data = load_data()<br/>มีไฟล์ → json.load / ไม่มี → {}"])
-  START --> LOGIN
-
-  LOGIN["หน้า login<br/>ช่อง Player name / Password ยาวไม่เกิน 15 ตัว<br/>รหัสผ่านแสดงเป็น *<br/>TAB = สลับช่อง, ENTER = Log in"]
-  LOGIN -->|Log in| LCHK{"มีชื่อนี้ใน data?"}
-  LCHK -->|ไม่มี| LERR1["Player not found.<br/>Click Register to create one."]
-  LERR1 --> LOGIN
-  LCHK -->|มี| PCHK{"sha256 ของรหัส<br/>ตรงกับ password ที่เก็บ?"}
-  PCHK -->|ไม่ตรง| LERR2["Wrong password!"]
-  LERR2 --> LOGIN
-  PCHK -->|ตรง| ENTER
-
-  LOGIN -->|Register| RCHK{"ตรวจข้อมูลสมัคร"}
-  RCHK -->|ชื่อหรือรหัสว่าง| RERR1["Please type a name and a password."]
-  RCHK -->|ชื่อซ้ำ| RERR2["This name is already taken."]
-  RERR1 --> LOGIN
-  RERR2 --> LOGIN
-  RCHK -->|ผ่าน| REG["new_player(pw)<br/>password = sha256, xp = 0, xp_time = now<br/>streak = 0, last_play = ว่าง<br/>hearts = 3, hearts_date = วันนี้<br/>wrong = [], practice_correct = 0<br/>progress = {}, completed = [], achievements = []<br/>perfect = False, restored = False<br/>daily = date วันนี้, xp 0, correct 0, lessons 0<br/>save_data"]
-  REG --> ENTER
-
-  ENTER["enter_game<br/>user = ชื่อ, ล้างช่องรหัสผ่าน"] --> RD
-  RD["refresh_day<br/>hearts_date ไม่ใช่วันนี้ → hearts = 3<br/>daily.date ไม่ใช่วันนี้ → รีเซ็ต daily<br/>last_play ไม่ใช่ ว่าง/วันนี้/เมื่อวาน → streak = 0<br/>save_data"]
-  RD --> MENU
-
-  MENU["หน้า menu<br/>แถบบน: ชื่อ, Level = xp // 100 + 1, XP, Streak, หัวใจ<br/>บทเรียน: 1. Greetings, 2. Food, 3. Family<br/>สีส้ม Resume = มี progress, สีฟ้า Done = อยู่ใน completed<br/>Mistakes to practice: จำนวน wrong<br/>Practice: practice_correct / 5 to get a heart"]
-
-  MENU -->|Leaderboard| LBD["leaderboard: Top 10<br/>เรียง xp มากไปน้อย → streak มากไปน้อย<br/>→ ใครถึง XP นั้นก่อน xp_time<br/>คอลัมน์ Rank, Player, XP, Level, Streak<br/>ไฮไลต์แถวของตัวเอง"]
-  LBD -->|Back| MENU
-  MENU -->|Quests & Badges| QB["quests<br/>เควสต์รายวัน มีแถบความคืบหน้า:<br/>Earn 50 XP, Get 10 correct answers, Finish 1 lesson<br/>Achievements 7 อัน: ได้แล้วสีทอง ยังไม่ได้สีเทา"]
-  QB -->|Back| MENU
-  MENU -->|Log out| LO["logout<br/>save_data, user = None"]
+  DB[("save_data.json")] -.->|load_data| START(["เปิดเกม"])
+  START --> LOGIN[login]
+  LOGIN -->|"สำเร็จ (ดูข้อ 2)"| MENU[menu]
+  MENU --> LESSON["บทเรียน 1-3"]
+  MENU --> PRACTICE[Practice Mode]
+  MENU --> QB["Quests and Badges"]
+  MENU --> LB[Leaderboard]
+  MENU --> LO["Log out<br/>save"]
   LO --> LOGIN
-
-  MENU -->|กดบทเรียน i| SL["start_lesson(i)<br/>refresh_day + save_data"]
-  SL --> HZ{"hearts = 0?"}
-  HZ -->|ใช่| NOH
-  HZ -->|ไม่| SETUP["mode = lesson<br/>q_index = progress ของบท i หรือ 0<br/>resumed = q_index มากกว่า 0<br/>mistakes = 0"]
-  SETUP --> ALLQ{"q_index ครบทุกข้อแล้ว?"}
-  ALLQ -->|ใช่| FINISH
-  ALLQ -->|ไม่| LQ
-
-  MENU -->|Practice Mode| SP["start_practice<br/>mode = practice"]
-  SP --> LQ
-
-  LQ["load_question<br/>lesson: qid = บท-ข้อ เช่น 0-2<br/>practice: สุ่มจาก wrong ถ้าว่างสุ่มจากทุกข้อ<br/>choice: สลับลำดับ 4 ตัวเลือก<br/>order: สลับคำจาก answer + extra"]
-  LQ --> QUESTION
-
-  QUESTION["หน้า question<br/>lesson: แถบ progress q_index / จำนวนข้อ<br/>practice: Practice Mode x/5 for a heart<br/>choice: เลือก 1 ตัวเลือก<br/>order: กดคำเพื่อเรียงประโยค กดอีกทีเพื่อเอาออก<br/>ปุ่ม Check เขียวเมื่อเลือกแล้ว"]
-  QUESTION -.->|ปุ่ม X| QUIT["quit_question<br/>lesson และ q_index มากกว่า 0<br/>→ progress บท i = q_index<br/>save_data"]
-  QUIT --> MENU
-
-  QUESTION -->|Check| CA["check_answer<br/>update_streak:<br/>last_play = เมื่อวาน → streak + 1<br/>ยังไม่เล่นวันนี้ → streak = 1<br/>last_play = วันนี้"]
-  CA --> COR{"ตอบถูก?"}
-  COR -->|ถูก| OK["+10 XP, xp_time = now<br/>daily.xp + 10, daily.correct + 1"]
-  OK --> PM{"mode = practice?"}
-  PM -->|ใช่| PR["ลบ qid ออกจาก wrong<br/>hearts น้อยกว่า 3 → practice_correct + 1<br/>ครบ 5 → practice_correct = 0, hearts + 1<br/>restored = True, popup +1 Heart!"]
-  PM -->|ไม่| ACH
-  PR --> ACH
-  COR -->|ผิด| BAD["เพิ่ม qid ลงใน wrong<br/>lesson: hearts - 1, mistakes + 1"]
-  BAD --> ACH
-
-  ACH["check_achievements<br/>ปลดล็อกใหม่ → popup Achievement unlocked<br/>save_data"]
-  ACH -.- ACHLIST["เงื่อนไข Achievements<br/>First Lesson: completed อย่างน้อย 1<br/>XP Hunter: xp ถึง 100<br/>On Fire: streak ถึง 3<br/>Perfect!: perfect = True<br/>Comeback: restored = True<br/>Quest Master: daily ครบทั้ง 3 เควสต์<br/>Graduate: completed ครบทุกบท"]
-  ACH --> FB["feedback<br/>ถูก: Correct! +10 XP<br/>ผิด: Wrong! Correct answer: เฉลย"]
-
-  FB -->|Continue| NEXT{"next_question<br/>mode?"}
-  NEXT -->|practice| LQ
-  NEXT -->|"lesson: q_index + 1"| HZ2{"hearts = 0?"}
-  HZ2 -->|ใช่| HSAVE["progress บท i = q_index<br/>save_data"]
-  HSAVE --> NOH
-  HZ2 -->|ไม่| LEND{"q_index ครบทุกข้อ?"}
-  LEND -->|ยังไม่ครบ: ข้อถัดไป| LQ
-  LEND -->|ครบ| FINISH
-
-  FINISH["finish_lesson<br/>+20 XP, daily.lessons + 1<br/>ลบ progress บท i, เพิ่ม i ลงใน completed<br/>mistakes = 0 และไม่ได้ resume → perfect = True<br/>check_achievements, save_data"]
-  FINISH --> DONE["lesson_done<br/>Lesson Complete!, +20 XP bonus<br/>Total XP"]
-  DONE -->|Continue| MENU
-
-  NOH["no_hearts<br/>Out of hearts!<br/>5 correct answers = 1 heart"]
-  NOH -->|Practice Mode| SP
-  NOH -->|Back to Menu| MENU
-
-  CLOSE(["ปิดหน้าต่าง ได้จากทุกหน้าจอ<br/>save_data แล้ว pygame.quit"])
-
+  QB -->|Back| MENU
+  LB -->|Back| MENU
+  LESSON --> Q["question → feedback<br/>(ดูข้อ 3-5)"]
+  PRACTICE --> Q
+  Q --> DONE[lesson_done]
+  Q --> NOH[no_hearts]
+  Q -.->|ปุ่ม X| MENU
+  DONE --> MENU
+  NOH --> PRACTICE
+  NOH --> MENU
   classDef save fill:#E6F1FB,stroke:#185FA5,color:#042C53
   classDef load fill:#FAEEDA,stroke:#854F0B,color:#412402
   classDef warn fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
   classDef good fill:#E1F5EE,stroke:#0F6E56,color:#04342C
-  classDef note fill:#F1EFE8,stroke:#888780,color:#444441,stroke-dasharray:4 3
-  class REG,RD,SL,LO,QUIT,ACH,HSAVE,FINISH,CLOSE save
+  class LO save
   class DB,START load
-  class LERR1,LERR2,RERR1,RERR2,NOH,BAD warn
-  class OK,PR,DONE good
-  class ACHLIST note
+  class NOH warn
+  class DONE good
 </script>
+
+<h2 id="s2">2. Login / Register</h2>
+<p class="sub">ช่องชื่อและรหัสผ่านยาวไม่เกิน 15 ตัว · รหัสแสดงเป็น * · TAB = สลับช่อง · ENTER = Log in</p>
+<div class="chart" data-src="c2"></div>
+<script type="text/plain" id="c2">
+flowchart TD
+  LOGIN[หน้า login] -->|Log in| LCHK{"มีชื่อนี้?"}
+  LCHK -->|ไม่มี| E1["Player not found.<br/>Click Register to create one."]
+  LCHK -->|มี| PCHK{"sha256(รหัส)<br/>ตรงกับที่เก็บ?"}
+  PCHK -->|ไม่ตรง| E2["Wrong password!"]
+  PCHK -->|ตรง| ENTER
+  LOGIN -->|Register| RCHK{"ตรวจข้อมูล"}
+  RCHK -->|ว่าง| E3["Please type a name<br/>and a password."]
+  RCHK -->|ชื่อซ้ำ| E4["This name is<br/>already taken."]
+  RCHK -->|ผ่าน| REG["new_player(pw)<br/>save_data"]
+  REG --> ENTER["enter_game<br/>user = ชื่อ"]
+  ENTER --> RD["refresh_day<br/>save_data"]
+  RD --> MENU[menu]
+  classDef save fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef warn fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+  class REG,RD save
+  class E1,E2,E3,E4 warn
+</script>
+<table>
+  <tr><th>refresh_day ทำอะไร</th><th>เงื่อนไข</th></tr>
+  <tr><td>เติมหัวใจเต็ม (hearts = 3)</td><td>hearts_date ไม่ใช่วันนี้</td></tr>
+  <tr><td>รีเซ็ตเควสต์รายวัน (daily = 0 ทั้งหมด)</td><td>daily.date ไม่ใช่วันนี้</td></tr>
+  <tr><td>streak = 0</td><td>last_play ไม่ใช่ ว่าง / วันนี้ / เมื่อวาน (ขาดเล่นไป 1 วันขึ้นไป)</td></tr>
+</table>
+
+<h2 id="s3">3. เริ่มบทเรียน / Practice</h2>
+<p class="sub">หน้า menu: ปุ่มสีส้ม Resume = มี progress ค้าง · สีฟ้า Done = อยู่ใน completed · สีเขียว = ยังไม่เคยเล่น</p>
+<div class="chart" data-src="c3"></div>
+<script type="text/plain" id="c3">
+flowchart TD
+  MENU[menu] -->|กดบทเรียน i| SL["start_lesson(i)<br/>refresh_day + save"]
+  SL --> HZ{"hearts = 0?"}
+  HZ -->|ใช่| NOH[no_hearts]
+  HZ -->|ไม่| SETUP["q_index = progress บท i หรือ 0<br/>resumed = q_index มากกว่า 0<br/>mistakes = 0"]
+  SETUP --> ALLQ{"ทำครบทุกข้อแล้ว?"}
+  ALLQ -->|ใช่| FIN[finish_lesson]
+  ALLQ -->|ไม่| LQ
+  MENU -->|Practice Mode| SP["mode = practice"]
+  SP --> LQ["load_question"]
+  LQ --> Q["หน้า question"]
+  classDef save fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef warn fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+  classDef good fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  class SL save
+  class NOH warn
+  class FIN good
+</script>
+<table>
+  <tr><th>load_question</th><th>รายละเอียด</th></tr>
+  <tr><td>lesson</td><td>qid = <code>บท-ข้อ</code> เช่น <code>0-2</code> ตามลำดับ q_index</td></tr>
+  <tr><td>practice</td><td>สุ่มจาก wrong ก่อน ถ้า wrong ว่างสุ่มจากทุกข้อ</td></tr>
+  <tr><td>ข้อแบบ choice</td><td>สลับลำดับ 4 ตัวเลือก เลือกได้ 1 อัน</td></tr>
+  <tr><td>ข้อแบบ order</td><td>สลับคำจาก answer + extra ให้กดเรียงประโยค กดอีกทีเพื่อเอาออก</td></tr>
+  <tr><td>แถบด้านบน</td><td>lesson: แถบ progress q_index / จำนวนข้อ · practice: Practice Mode x/5 for a heart</td></tr>
+</table>
+
+<h2 id="s4">4. ตรวจคำตอบ (กด Check)</h2>
+<p class="sub">ปุ่ม Check กดได้เมื่อเลือกคำตอบแล้ว</p>
+<div class="chart" data-src="c4"></div>
+<script type="text/plain" id="c4">
+flowchart TD
+  CA["check_answer<br/>update_streak"] --> COR{"ตอบถูก?"}
+  COR -->|ถูก| OK["+10 XP<br/>daily.correct + 1"]
+  OK --> PM{"practice?"}
+  PM -->|ใช่| PR["ลบออกจาก wrong<br/>หัวใจไม่เต็ม → practice_correct + 1<br/>ครบ 5 → hearts + 1, restored = True"]
+  PM -->|ไม่| ACH
+  PR --> ACH
+  COR -->|ผิด| BAD["เพิ่มลง wrong<br/>lesson: hearts - 1, mistakes + 1"]
+  BAD --> ACH["check_achievements<br/>save_data"]
+  ACH --> FB["feedback<br/>Correct! +10 XP<br/>หรือ Wrong! + เฉลย"]
+  classDef save fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef warn fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+  classDef good fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  class ACH save
+  class BAD warn
+  class OK,PR good
+</script>
+<table>
+  <tr><th>update_streak</th><th>ผล</th></tr>
+  <tr><td>เล่นวันนี้ไปแล้ว</td><td>ไม่เปลี่ยน</td></tr>
+  <tr><td>last_play = เมื่อวาน</td><td>streak + 1</td></tr>
+  <tr><td>อื่นๆ</td><td>streak = 1</td></tr>
+  <tr><td colspan="2">จากนั้นตั้ง last_play = วันนี้ · ตอบถูกยังตั้ง xp_time = เวลาปัจจุบัน และ daily.xp + 10</td></tr>
+</table>
+
+<h2 id="s5">5. หลังกด Continue</h2>
+<div class="chart" data-src="c5"></div>
+<script type="text/plain" id="c5">
+flowchart TD
+  FB[feedback] -->|Continue| M{"mode?"}
+  M -->|practice| LQ["load_question<br/>(ข้อสุ่มใหม่)"]
+  M -->|lesson| INC["q_index + 1"]
+  INC --> HZ{"hearts = 0?"}
+  HZ -->|ใช่| HS["จำ progress บท i<br/>save_data"]
+  HS --> NOH["no_hearts<br/>5 correct answers = 1 heart"]
+  NOH -->|Practice Mode| PR[Practice]
+  NOH -->|Back to Menu| MENU[menu]
+  HZ -->|ไม่| LEND{"ครบทุกข้อ?"}
+  LEND -->|ยัง| LQ2["load_question<br/>(ข้อถัดไป)"]
+  LEND -->|ครบ| FIN["finish_lesson<br/>save_data"]
+  FIN --> DONE["lesson_done<br/>Lesson Complete! +20 XP"]
+  DONE -->|Continue| MENU
+  Q["หน้า question"] -.->|ปุ่ม X| QUIT["quit_question<br/>จำ progress + save"]
+  QUIT --> MENU
+  classDef save fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef warn fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+  classDef good fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  class HS,FIN,QUIT save
+  class NOH warn
+  class DONE good
+</script>
+<table>
+  <tr><th>finish_lesson ทำอะไร</th></tr>
+  <tr><td>+20 XP และ daily.lessons + 1</td></tr>
+  <tr><td>ลบ progress ของบทนี้ และเพิ่มบทนี้ลง completed</td></tr>
+  <tr><td>perfect = True ถ้าไม่ผิดเลย (mistakes = 0) และไม่ได้เล่นต่อจากที่ค้าง</td></tr>
+  <tr><td>check_achievements แล้ว save_data</td></tr>
+</table>
+<p class="sub" style="margin-top:8px">ปุ่ม X จำ progress เฉพาะโหมด lesson และ q_index มากกว่า 0</p>
+
+<h2 id="s6">6. ข้อมูลผู้เล่นใน save_data.json</h2>
+<p class="sub">ไฟล์เก็บเป็น { ชื่อผู้เล่น: ข้อมูล } · ค่าเริ่มต้นสร้างโดย new_player()</p>
+<div class="wrap"><table>
+  <tr><th>ฟิลด์</th><th>ค่าเริ่มต้น</th><th>ความหมาย / เปลี่ยนเมื่อ</th></tr>
+  <tr><td><code>password</code></td><td>sha256 ของรหัส</td><td>ใช้เทียบตอน Log in</td></tr>
+  <tr><td><code>xp</code></td><td>0</td><td>+10 ตอบถูก, +20 จบบทเรียน · Level = xp // 100 + 1</td></tr>
+  <tr><td><code>xp_time</code></td><td>เวลาตอนสมัคร</td><td>อัปเดตทุกครั้งที่ได้ XP ใช้ตัดสินเสมอใน leaderboard</td></tr>
+  <tr><td><code>streak</code></td><td>0</td><td>update_streak ตอนตรวจคำตอบ · refresh_day รีเซ็ตเป็น 0 ถ้าขาดเล่น</td></tr>
+  <tr><td><code>last_play</code></td><td>ว่าง</td><td>วันที่ตอบคำถามล่าสุด</td></tr>
+  <tr><td><code>hearts</code></td><td>3</td><td>-1 เมื่อตอบผิดใน lesson · +1 เมื่อ practice ครบ 5 · เต็มเมื่อขึ้นวันใหม่</td></tr>
+  <tr><td><code>hearts_date</code></td><td>วันนี้</td><td>วันที่เติมหัวใจล่าสุด</td></tr>
+  <tr><td><code>wrong</code></td><td>[]</td><td>รายการ qid ที่ตอบผิด · ลบออกเมื่อตอบถูกใน practice</td></tr>
+  <tr><td><code>practice_correct</code></td><td>0</td><td>นับข้อถูกใน practice (เฉพาะตอนหัวใจไม่เต็ม) ครบ 5 → รีเซ็ต 0</td></tr>
+  <tr><td><code>progress</code></td><td>{}</td><td>บท → ข้อที่ค้าง · ตั้งตอนกด X หรือหัวใจหมด · ลบตอนจบบท</td></tr>
+  <tr><td><code>completed</code></td><td>[]</td><td>บทที่จบแล้ว</td></tr>
+  <tr><td><code>achievements</code></td><td>[]</td><td>ชื่อ achievement ที่ปลดล็อกแล้ว</td></tr>
+  <tr><td><code>perfect</code></td><td>False</td><td>True เมื่อจบบทโดยไม่ผิดและไม่ได้ resume</td></tr>
+  <tr><td><code>restored</code></td><td>False</td><td>True เมื่อได้หัวใจคืนจาก practice</td></tr>
+  <tr><td><code>daily</code></td><td>date วันนี้, xp 0, correct 0, lessons 0</td><td>ตัวนับเควสต์รายวัน รีเซ็ตเมื่อขึ้นวันใหม่</td></tr>
+</table></div>
+
+<h2 id="s7">7. จุดที่บันทึก / อ่านข้อมูล</h2>
+<div class="wrap"><table>
+  <tr><th>เมื่อไร</th><th>ฟังก์ชัน</th><th>บันทึกอะไร</th></tr>
+  <tr><td>เปิดเกม</td><td><code>load_data</code></td><td>อ่านไฟล์ทั้งหมดเข้า self.data (ไม่มีไฟล์ → {})</td></tr>
+  <tr><td>สมัครสมาชิก</td><td><code>register</code></td><td>ผู้เล่นใหม่จาก new_player()</td></tr>
+  <tr><td>เข้าเกม / กดบทเรียน</td><td><code>refresh_day</code></td><td>หัวใจ, daily, streak ที่รีเซ็ตตามวัน</td></tr>
+  <tr><td>กด Check</td><td><code>check_answer</code></td><td>XP, streak, wrong, hearts, practice_correct, achievements</td></tr>
+  <tr><td>กดปุ่ม X</td><td><code>quit_question</code></td><td>progress ของบทที่ค้าง</td></tr>
+  <tr><td>หัวใจหมดกลางบท</td><td><code>next_question</code></td><td>progress ของบทที่ค้าง</td></tr>
+  <tr><td>จบบทเรียน</td><td><code>finish_lesson</code></td><td>XP, completed, progress, perfect, achievements</td></tr>
+  <tr><td>Log out</td><td><code>logout</code></td><td>ทั้งหมด</td></tr>
+  <tr><td>ปิดหน้าต่าง</td><td><code>run</code></td><td>ทั้งหมด แล้ว pygame.quit</td></tr>
+</table></div>
+
+<h2 id="s8">8. Quests / Achievements / Leaderboard</h2>
+<div class="wrap"><table>
+  <tr><th>เควสต์รายวัน</th><th>เป้าหมาย</th></tr>
+  <tr><td>Earn 50 XP</td><td>daily.xp ถึง 50</td></tr>
+  <tr><td>Get 10 correct answers</td><td>daily.correct ถึง 10</td></tr>
+  <tr><td>Finish 1 lesson</td><td>daily.lessons ถึง 1</td></tr>
+</table></div>
+<div class="wrap"><table>
+  <tr><th>Achievement</th><th>เงื่อนไข</th></tr>
+  <tr><td>First Lesson</td><td>จบอย่างน้อย 1 บท</td></tr>
+  <tr><td>XP Hunter</td><td>xp ถึง 100</td></tr>
+  <tr><td>On Fire</td><td>streak ถึง 3 วัน</td></tr>
+  <tr><td>Perfect!</td><td>perfect = True</td></tr>
+  <tr><td>Comeback</td><td>restored = True</td></tr>
+  <tr><td>Quest Master</td><td>ทำเควสต์รายวันครบทั้ง 3 ในวันเดียว</td></tr>
+  <tr><td>Graduate</td><td>จบครบทุกบท</td></tr>
+</table></div>
+<p class="sub" style="margin-top:12px"><b style="font-weight:500">Leaderboard:</b> แสดง Top 10 เรียงตาม xp มากไปน้อย → streak มากไปน้อย → ใครถึง XP นั้นก่อน (xp_time) · คอลัมน์ Rank, Player, XP, Level, Streak · ไฮไลต์แถวของตัวเอง</p>
+</main>
+
 <script type="module">
 import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
 await document.fonts.load('14px "Noto Sans Thai"', 'กขค abc');
@@ -133,22 +268,25 @@ await document.fonts.ready;
 mermaid.initialize({
   startOnLoad: false,
   theme: 'base',
-  fontFamily: '"Noto Sans Thai",sans-serif',
   htmlLabels: false,
-  flowchart: { htmlLabels: false, curve: 'basis', nodeSpacing: 30, rankSpacing: 45, wrappingWidth: 600 },
+  fontFamily: '"Noto Sans Thai",sans-serif',
+  flowchart: { htmlLabels: false, curve: 'basis', nodeSpacing: 30, rankSpacing: 40 },
   themeVariables: {
     fontSize: '14px',
     fontFamily: '"Noto Sans Thai",sans-serif',
     lineColor: '#73726c', textColor: '#3d3d3a',
     primaryColor: '#F1EFE8', primaryBorderColor: '#5F5E5A', primaryTextColor: '#2C2C2A',
-    edgeLabelBackground: '#ffffff',
+    edgeLabelBackground: '#FAFAF8',
   },
 });
-const { svg } = await mermaid.render('flow-svg', document.getElementById('src').textContent);
-document.getElementById('flow').innerHTML = svg;
-const el = document.querySelector('#flow svg');
-el.style.width = el.viewBox.baseVal.width + 'px';
-el.removeAttribute('width');
+for (const box of document.querySelectorAll('.chart[data-src]')) {
+  const id = box.dataset.src;
+  const { svg } = await mermaid.render('svg-' + id, document.getElementById(id).textContent);
+  box.innerHTML = svg;
+  const el = box.querySelector('svg');
+  el.removeAttribute('width');
+  el.style.width = el.viewBox.baseVal.width + 'px';
+}
 </script>
 </body>
 </html>
