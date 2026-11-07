@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duolingo Game Flowchart</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#ffffff; --text:#2C2C2A; --muted:#5F5E5A; }
+  body { margin:0; padding:24px 16px; background:var(--bg); color:var(--text); font-family:"Noto Sans Thai",sans-serif; }
+  h1 { font-size:22px; font-weight:500; margin:0 0 6px; }
+  p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+  .legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--muted); margin-bottom:16px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:4px; border:1px solid; }
+  #flow svg { max-width:none !important; height:auto; }
+</style>
+</head>
+<body>
+<h1>Flowchart เกม Duolingo (mini)</h1>
+<p>สร้างจาก main.py และ questions.py · MAX_HEARTS = 3 · PRACTICE_GOAL = 5 · 3 บทเรียน บทละ 5 ข้อ</p>
+<div class="legend">
+  <span><span class="sw" style="background:#E6F1FB;border-color:#185FA5"></span>บันทึกด้วย save_data()</span>
+  <span><span class="sw" style="background:#FAEEDA;border-color:#854F0B"></span>อ่านด้วย load_data()</span>
+  <span><span class="sw" style="background:#FAECE7;border-color:#993C1D"></span>ข้อความ error / หัวใจหมด</span>
+  <span><span class="sw" style="background:#E1F5EE;border-color:#0F6E56"></span>ได้ XP / จบบทเรียน</span>
+  <span>เส้นประ = ปุ่ม X หรือการอ่านไฟล์</span>
+</div>
+<div id="flow"></div>
+
+<script type="text/plain" id="src">
+flowchart TD
+  DB[("save_data.json<br/>ชื่อผู้เล่น → ข้อมูลผู้เล่น")]
+  DB -.->|load_data| START
+  START(["เปิดเกม: python main.py<br/>pygame จอ 800x600, 30 FPS<br/>self.data = load_data()<br/>มีไฟล์ → json.load / ไม่มี → {}"])
+  START --> LOGIN
+
+  LOGIN["หน้า login<br/>ช่อง Player name / Password ยาวไม่เกิน 15 ตัว<br/>รหัสผ่านแสดงเป็น *<br/>TAB = สลับช่อง, ENTER = Log in"]
+  LOGIN -->|Log in| LCHK{"มีชื่อนี้ใน data?"}
+  LCHK -->|ไม่มี| LERR1["Player not found.<br/>Click Register to create one."]
+  LERR1 --> LOGIN
+  LCHK -->|มี| PCHK{"sha256 ของรหัส<br/>ตรงกับ password ที่เก็บ?"}
+  PCHK -->|ไม่ตรง| LERR2["Wrong password!"]
+  LERR2 --> LOGIN
+  PCHK -->|ตรง| ENTER
+
+  LOGIN -->|Register| RCHK{"ตรวจข้อมูลสมัคร"}
+  RCHK -->|ชื่อหรือรหัสว่าง| RERR1["Please type a name and a password."]
+  RCHK -->|ชื่อซ้ำ| RERR2["This name is already taken."]
+  RERR1 --> LOGIN
+  RERR2 --> LOGIN
+  RCHK -->|ผ่าน| REG["new_player(pw)<br/>password = sha256, xp = 0, xp_time = now<br/>streak = 0, last_play = ว่าง<br/>hearts = 3, hearts_date = วันนี้<br/>wrong = [], practice_correct = 0<br/>progress = {}, completed = [], achievements = []<br/>perfect = False, restored = False<br/>daily = date วันนี้, xp 0, correct 0, lessons 0<br/>save_data"]
+  REG --> ENTER
+
+  ENTER["enter_game<br/>user = ชื่อ, ล้างช่องรหัสผ่าน"] --> RD
+  RD["refresh_day<br/>hearts_date ไม่ใช่วันนี้ → hearts = 3<br/>daily.date ไม่ใช่วันนี้ → รีเซ็ต daily<br/>last_play ไม่ใช่ ว่าง/วันนี้/เมื่อวาน → streak = 0<br/>save_data"]
+  RD --> MENU
+
+  MENU["หน้า menu<br/>แถบบน: ชื่อ, Level = xp // 100 + 1, XP, Streak, หัวใจ<br/>บทเรียน: 1. Greetings, 2. Food, 3. Family<br/>สีส้ม Resume = มี progress, สีฟ้า Done = อยู่ใน completed<br/>Mistakes to practice: จำนวน wrong<br/>Practice: practice_correct / 5 to get a heart"]
+
+  MENU -->|Leaderboard| LBD["leaderboard: Top 10<br/>เรียง xp มากไปน้อย → streak มากไปน้อย<br/>→ ใครถึง XP นั้นก่อน xp_time<br/>คอลัมน์ Rank, Player, XP, Level, Streak<br/>ไฮไลต์แถวของตัวเอง"]
+  LBD -->|Back| MENU
+  MENU -->|Quests & Badges| QB["quests<br/>เควสต์รายวัน มีแถบความคืบหน้า:<br/>Earn 50 XP, Get 10 correct answers, Finish 1 lesson<br/>Achievements 7 อัน: ได้แล้วสีทอง ยังไม่ได้สีเทา"]
+  QB -->|Back| MENU
+  MENU -->|Log out| LO["logout<br/>save_data, user = None"]
+  LO --> LOGIN
+
+  MENU -->|กดบทเรียน i| SL["start_lesson(i)<br/>refresh_day + save_data"]
+  SL --> HZ{"hearts = 0?"}
+  HZ -->|ใช่| NOH
+  HZ -->|ไม่| SETUP["mode = lesson<br/>q_index = progress ของบท i หรือ 0<br/>resumed = q_index มากกว่า 0<br/>mistakes = 0"]
+  SETUP --> ALLQ{"q_index ครบทุกข้อแล้ว?"}
+  ALLQ -->|ใช่| FINISH
+  ALLQ -->|ไม่| LQ
+
+  MENU -->|Practice Mode| SP["start_practice<br/>mode = practice"]
+  SP --> LQ
+
+  LQ["load_question<br/>lesson: qid = บท-ข้อ เช่น 0-2<br/>practice: สุ่มจาก wrong ถ้าว่างสุ่มจากทุกข้อ<br/>choice: สลับลำดับ 4 ตัวเลือก<br/>order: สลับคำจาก answer + extra"]
+  LQ --> QUESTION
+
+  QUESTION["หน้า question<br/>lesson: แถบ progress q_index / จำนวนข้อ<br/>practice: Practice Mode x/5 for a heart<br/>choice: เลือก 1 ตัวเลือก<br/>order: กดคำเพื่อเรียงประโยค กดอีกทีเพื่อเอาออก<br/>ปุ่ม Check เขียวเมื่อเลือกแล้ว"]
+  QUESTION -.->|ปุ่ม X| QUIT["quit_question<br/>lesson และ q_index มากกว่า 0<br/>→ progress บท i = q_index<br/>save_data"]
+  QUIT --> MENU
+
+  QUESTION -->|Check| CA["check_answer<br/>update_streak:<br/>last_play = เมื่อวาน → streak + 1<br/>ยังไม่เล่นวันนี้ → streak = 1<br/>last_play = วันนี้"]
+  CA --> COR{"ตอบถูก?"}
+  COR -->|ถูก| OK["+10 XP, xp_time = now<br/>daily.xp + 10, daily.correct + 1"]
+  OK --> PM{"mode = practice?"}
+  PM -->|ใช่| PR["ลบ qid ออกจาก wrong<br/>hearts น้อยกว่า 3 → practice_correct + 1<br/>ครบ 5 → practice_correct = 0, hearts + 1<br/>restored = True, popup +1 Heart!"]
+  PM -->|ไม่| ACH
+  PR --> ACH
+  COR -->|ผิด| BAD["เพิ่ม qid ลงใน wrong<br/>lesson: hearts - 1, mistakes + 1"]
+  BAD --> ACH
+
+  ACH["check_achievements<br/>ปลดล็อกใหม่ → popup Achievement unlocked<br/>save_data"]
+  ACH -.- ACHLIST["เงื่อนไข Achievements<br/>First Lesson: completed อย่างน้อย 1<br/>XP Hunter: xp ถึง 100<br/>On Fire: streak ถึง 3<br/>Perfect!: perfect = True<br/>Comeback: restored = True<br/>Quest Master: daily ครบทั้ง 3 เควสต์<br/>Graduate: completed ครบทุกบท"]
+  ACH --> FB["feedback<br/>ถูก: Correct! +10 XP<br/>ผิด: Wrong! Correct answer: เฉลย"]
+
+  FB -->|Continue| NEXT{"next_question<br/>mode?"}
+  NEXT -->|practice| LQ
+  NEXT -->|"lesson: q_index + 1"| HZ2{"hearts = 0?"}
+  HZ2 -->|ใช่| HSAVE["progress บท i = q_index<br/>save_data"]
+  HSAVE --> NOH
+  HZ2 -->|ไม่| LEND{"q_index ครบทุกข้อ?"}
+  LEND -->|ยังไม่ครบ: ข้อถัดไป| LQ
+  LEND -->|ครบ| FINISH
+
+  FINISH["finish_lesson<br/>+20 XP, daily.lessons + 1<br/>ลบ progress บท i, เพิ่ม i ลงใน completed<br/>mistakes = 0 และไม่ได้ resume → perfect = True<br/>check_achievements, save_data"]
+  FINISH --> DONE["lesson_done<br/>Lesson Complete!, +20 XP bonus<br/>Total XP"]
+  DONE -->|Continue| MENU
+
+  NOH["no_hearts<br/>Out of hearts!<br/>5 correct answers = 1 heart"]
+  NOH -->|Practice Mode| SP
+  NOH -->|Back to Menu| MENU
+
+  CLOSE(["ปิดหน้าต่าง ได้จากทุกหน้าจอ<br/>save_data แล้ว pygame.quit"])
+
+  classDef save fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef load fill:#FAEEDA,stroke:#854F0B,color:#412402
+  classDef warn fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+  classDef good fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  classDef note fill:#F1EFE8,stroke:#888780,color:#444441,stroke-dasharray:4 3
+  class REG,RD,SL,LO,QUIT,ACH,HSAVE,FINISH,CLOSE save
+  class DB,START load
+  class LERR1,LERR2,RERR1,RERR2,NOH,BAD warn
+  class OK,PR,DONE good
+  class ACHLIST note
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+await document.fonts.load('14px "Noto Sans Thai"', 'กขค abc');
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: '"Noto Sans Thai",sans-serif',
+  htmlLabels: false,
+  flowchart: { htmlLabels: false, curve: 'basis', nodeSpacing: 30, rankSpacing: 45, wrappingWidth: 600 },
+  themeVariables: {
+    fontSize: '14px',
+    fontFamily: '"Noto Sans Thai",sans-serif',
+    lineColor: '#73726c', textColor: '#3d3d3a',
+    primaryColor: '#F1EFE8', primaryBorderColor: '#5F5E5A', primaryTextColor: '#2C2C2A',
+    edgeLabelBackground: '#ffffff',
+  },
+});
+const { svg } = await mermaid.render('flow-svg', document.getElementById('src').textContent);
+document.getElementById('flow').innerHTML = svg;
+const el = document.querySelector('#flow svg');
+el.style.width = el.viewBox.baseVal.width + 'px';
+el.removeAttribute('width');
+</script>
+</body>
+</html>
