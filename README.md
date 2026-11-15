@@ -4,6 +4,8 @@
 Practice Mode, เควสต์ประจำวัน, Achievement และ Leaderboard ข้อมูลผู้เล่นทุกคนเก็บไว้ในไฟล์ JSON ไฟล์เดียว
 
 ---
+Video
+https://youtu.be/KETZOgAlBi0
 
 ## สารบัญ
 1. [วิธีรัน](#วิธีรัน)
